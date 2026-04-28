@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Steam Store</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1b2838;
+      --bg2: #171a21;
+      --bg3: #2a475e;
+      --bg4: #1e2d3d;
+      --panel: #16202d;
+      --blue: #1a9fff;
+      --blue2: #66c0f4;
+      --green: #4c6b22;
+      --green2: #a4d007;
+      --text: #c6d4df;
+      --text2: #8f98a0;
+      --accent: #4c7a9e;
+      --sale: #4fa906;
+    }
+
+    body { background: var(--bg2); color: var(--text); font-family: Arial, sans-serif; min-height: 100vh; }
+
+    /* ─── NAVBAR ─── */
+    nav { background: var(--bg2); border-bottom: 1px solid #000; position: sticky; top: 0; z-index: 100; }
+    .nav-top { background: linear-gradient(to bottom, #3d3d3f, #1b1b1b); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 36px; font-size: 11px; }
+    .nav-top-left { display: flex; gap: 16px; }
+    .nav-top a, .nav-top span { color: #8f98a0; text-decoration: none; cursor: pointer; }
+    .nav-top a:hover { color: #fff; }
+    .nav-top-right { display: flex; align-items: center; gap: 12px; }
+    .nav-top-right .user-name { color: var(--blue2); font-size: 12px; }
+
+    .nav-main { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; max-width: 1100px; margin: 0 auto; height: 66px; gap: 12px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+    .logo-icon { width: 42px; height: 42px; background: linear-gradient(135deg, #1a9fff, #0d5e99); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #fff; }
+    .logo-text { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: 2px; }
+
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a { color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: 4px; transition: background .15s, color .15s; cursor: pointer; }
+    .nav-links a:hover { background: #3d6a99; color: #fff; }
+    .nav-links a.active { background: #4c7a9e; color: #fff; }
+
+    .nav-search { display: flex; flex: 1; max-width: 340px; position: relative; }
+    .nav-search input { width: 100%; padding: 8px 12px; background: #316282; border: none; border-radius: 4px 0 0 4px; color: #c6d4df; font-size: 13px; outline: none; }
+    .nav-search input::placeholder { color: #8f98a0; }
+    .nav-search button { background: #5c7e9e; border: none; padding: 0 12px; cursor: pointer; border-radius: 0 4px 4px 0; color: #c6d4df; font-size: 16px; }
+    .nav-search button:hover { background: #4c7a9e; }
+
+    .nav-icons { display: flex; gap: 6px; }
+    .nav-icon-btn { position: relative; background: none; border: none; color: var(--text2); cursor: pointer; padding: 6px 10px; border-radius: 4px; transition: background .15s, color .15s; display: flex; align-items: center; gap: 5px; font-size: 12px; }
+    .nav-icon-btn:hover { background: #3d6a99; color: #fff; }
+    .badge { position: absolute; top: 2px; right: 2px; background: var(--blue); color: #fff; font-size: 9px; font-weight: 700; border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+
+    /* ─── PAGES ─── */
+    .page { display: none; }
+    .page.active { display: block; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+
+    /* ─── HERO / CAROUSEL ─── */
+    .hero { position: relative; border-radius: 4px; overflow: hidden; margin-bottom: 28px; }
+    .hero-slides { display: flex; transition: transform .5s ease; }
+    .hero-slide { min-width: 100%; position: relative; }
+    .hero-slide img { width: 100%; height: 340px; object-fit: cover; display: block; }
+    .hero-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,.9), transparent); padding: 28px 24px 20px; }
+    .hero-tags { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tag { background: rgba(255,255,255,.12); color: #c6d4df; padding: 3px 9px; border-radius: 3px; font-size: 11px; cursor: pointer; }
+    .tag:hover { background: #4c7a9e; }
+    .hero-title { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .hero-desc { font-size: 13px; color: #8f98a0; margin-bottom: 14px; max-width: 520px; line-height: 1.5; }
+    .hero-bottom { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .hero-price-box { display: flex; align-items: center; gap: 8px; }
+    .discount-badge { background: var(--sale); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 8px; border-radius: 3px; }
+    .hero-orig-price { color: #8f98a0; text-decoration: line-through; font-size: 13px; }
+    .hero-price { color: #fff; font-size: 18px; font-weight: 700; }
+
+    .btn-primary { background: linear-gradient(to bottom right, #75b022, #588a18); color: #fff; border: none; padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 3px; cursor: pointer; transition: filter .15s; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: #4c7a9e; color: #c6d4df; border: none; padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 3px; cursor: pointer; transition: background .15s; }
+    .btn-secondary:hover { background: #5a8fbf; color: #fff; }
+    .btn-danger { background: #c0392b; color: #fff; border: none; padding: 8px 14px; font-size: 12px; font-weight: 600; border-radius: 3px; cursor: pointer; }
+    .btn-danger:hover { background: #e74c3c; }
+
+    .hero-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.5); border: none; color: #fff; font-size: 26px; width: 36px; height: 60px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .hero-nav:hover { background: rgba(0,0,0,.75); }
+    .hero-nav.prev { left: 0; border-radius: 0 4px 4px 0; }
+    .hero-nav.next { right: 0; border-radius: 4px 0 0 4px; }
+    .hero-dots { position: absolute; bottom: 10px; right: 16px; display: flex; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; border: none; transition: background .2s, width .2s; }
+    .dot.active { background: var(--blue2); width: 22px; border-radius: 4px; }
+
+    /* ─── SECTION TITLE ─── */
+    .section-title { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; color: #c6d4df; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #2a475e; }
+    .see-all { margin-left: auto; font-size: 12px; color: var(--blue2); cursor: pointer; background: none; border: none; }
+    .see-all:hover { text-decoration: underline; }
+
+    /* ─── GAME GRID ─── */
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 28px; }
+    .game-card { background: var(--bg3); border-radius: 4px; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+    .game-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+    .game-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .game-card-body { padding: 8px 10px 10px; }
+    .game-card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
+    .game-card-tag { background: rgba(255,255,255,.08); color: var(--text2); font-size: 10px; padding: 1px 6px; border-radius: 2px; }
+    .game-card-title { font-size: 13px; font-weight: 600; color: #c6d4df; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-card-price-row { display: flex; align-items: center; gap: 6px; }
+    .game-card-discount { background: var(--sale); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 2px; }
+    .game-card-orig { color: var(--text2); font-size: 11px; text-decoration: line-through; }
+    .game-card-price { color: #c6d4df; font-size: 13px; font-weight: 700; }
+
+    /* ─── OFFERS GRID ─── */
+    .offers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 28px; }
+    .offer-card { background: var(--bg3); border-radius: 4px; overflow: hidden; display: flex; cursor: pointer; transition: transform .2s; }
+    .offer-card:hover { transform: translateY(-2px); }
+    .offer-card img { width: 120px; height: 70px; object-fit: cover; flex-shrink: 0; }
+    .offer-card-body { padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; }
+    .offer-card-title { font-size: 12px; font-weight: 600; color: #c6d4df; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ─── CAT PILLS ─── */
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 22px; }
+    .cat-pill { background: var(--bg3); color: var(--text2); border: 1px solid #2a475e; padding: 5px 13px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: background .15s, color .15s; }
+    .cat-pill:hover { background: #4c7a9e; color: #fff; border-color: #4c7a9e; }
+
+    /* ─── GAME DETAIL ─── */
+    .detail-header { background: var(--panel); padding: 12px 0; border-bottom: 1px solid #000; }
+    .breadcrumb { font-size: 12px; color: var(--text2); }
+    .breadcrumb a { color: var(--blue2); text-decoration: none; cursor: pointer; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .detail-layout { display: grid; grid-template-columns: 1fr 310px; gap: 20px; margin-top: 16px; }
+    .detail-main-img { width: 100%; border-radius: 4px; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .detail-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+    .detail-thumb { aspect-ratio: 16/9; object-fit: cover; cursor: pointer; border-radius: 3px; opacity: .6; border: 2px solid transparent; transition: opacity .2s, border-color .2s; width: 100%; display: block; }
+    .detail-thumb.active, .detail-thumb:hover { opacity: 1; border-color: var(--blue2); }
+
+    .detail-desc { margin-top: 16px; background: var(--panel); border-radius: 4px; padding: 18px; }
+    .detail-desc h3 { font-size: 15px; font-weight: 700; color: #c6d4df; margin-bottom: 10px; border-bottom: 1px solid #2a475e; padding-bottom: 8px; }
+    .detail-desc p { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+    .detail-sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .sidebar-box { background: var(--panel); border-radius: 4px; padding: 16px; }
+    .sidebar-title { font-size: 16px; font-weight: 700; color: #c6d4df; margin-bottom: 8px; }
+    .review-positive { font-weight: 700; font-size: 13px; }
+    .review-positive.great { color: var(--blue2); }
+    .review-positive.ok { color: #c0a020; }
+    .review-count { color: var(--text2); font-size: 12px; }
+
+    .price-area { background: var(--bg3); border-radius: 3px; padding: 12px; margin: 12px 0; }
+    .price-row { display: flex; align-items: center; gap: 10px; }
+    .big-discount { background: var(--sale); color: #fff; font-size: 18px; font-weight: 700; padding: 5px 10px; border-radius: 3px; }
+    .big-orig { color: var(--text2); font-size: 13px; text-decoration: line-through; }
+    .big-price { color: #acdbf5; font-size: 22px; font-weight: 700; }
+    .big-price-single { color: #acdbf5; font-size: 22px; font-weight: 700; }
+
+    .action-btns { display: flex; flex-direction: column; gap: 8px; }
+    .btn-cart { background: linear-gradient(to bottom right, #75b022, #588a18); color: #fff; border: none; padding: 12px; font-size: 14px; font-weight: 700; border-radius: 3px; cursor: pointer; width: 100%; }
+    .btn-cart:hover { filter: brightness(1.1); }
+    .btn-cart:disabled { background: #3d6a99; filter: none; cursor: default; }
+    .btn-wish { background: #4c7a9e; color: #c6d4df; border: none; padding: 10px; font-size: 13px; font-weight: 600; border-radius: 3px; cursor: pointer; width: 100%; }
+    .btn-wish:hover { background: #5a8fbf; }
+    .btn-wish.wishlisted { background: #c0392b; color: #fff; }
+
+    .meta-table { font-size: 12px; margin-top: 14px; border-top: 1px solid #2a475e; padding-top: 12px; }
+    .meta-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .meta-label { color: var(--text2); }
+    .meta-val { color: var(--text); text-align: right; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; border-top: 1px solid #2a475e; padding-top: 12px; }
+
+    .sysreq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; color: var(--text2); line-height: 1.8; }
+    .sysreq h4 { color: var(--text); font-size: 13px; margin-bottom: 6px; }
+
+    /* ─── SEARCH ─── */
+    .search-layout { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
+    .search-filter-panel { background: var(--panel); border-radius: 4px; padding: 14px; height: fit-content; position: sticky; top: 90px; }
+    .filter-section { margin-bottom: 18px; }
+    .filter-section h4 { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+    .filter-check { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; color: var(--text); margin-bottom: 7px; }
+    .filter-check input { accent-color: var(--blue); width: 14px; height: 14px; }
+
+    .search-bar-area { display: flex; gap: 8px; margin-bottom: 16px; }
+    .search-bar-area input { flex: 1; padding: 9px 14px; background: var(--bg3); border: 1px solid #2a475e; border-radius: 3px; color: var(--text); font-size: 13px; outline: none; }
+    .search-bar-area input:focus { border-color: var(--blue2); }
+    .search-bar-area select { padding: 9px 10px; background: var(--bg3); border: 1px solid #2a475e; border-radius: 3px; color: var(--text); font-size: 12px; outline: none; }
+
+    .search-results-count { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+    .search-result-item { display: flex; gap: 12px; background: var(--panel); border-radius: 4px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: background .15s; }
+    .search-result-item:hover { background: #1e3348; }
+    .search-result-item img { width: 200px; height: 94px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+    .sri-body { flex: 1; min-width: 0; }
+    .sri-title { font-size: 15px; font-weight: 700; color: #c6d4df; margin-bottom: 4px; }
+    .sri-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .sri-tag { background: rgba(255,255,255,.08); color: var(--text2); font-size: 10px; padding: 2px 7px; border-radius: 2px; }
+    .sri-price-area { text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; }
+
+    /* ─── CART ─── */
+    .cart-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+    .cart-item { background: var(--panel); border-radius: 4px; padding: 12px; display: flex; gap: 12px; margin-bottom: 8px; }
+    .cart-item img { width: 160px; height: 90px; object-fit: cover; border-radius: 3px; flex-shrink: 0; cursor: pointer; }
+    .cart-item-body { flex: 1; min-width: 0; }
+    .cart-item-title { font-size: 15px; font-weight: 700; color: #c6d4df; cursor: pointer; margin-bottom: 3px; }
+    .cart-item-title:hover { color: var(--blue2); }
+    .cart-item-dev { font-size: 12px; color: var(--text2); }
+    .cart-item-price { font-size: 16px; font-weight: 700; color: #c6d4df; margin-top: 8px; }
+    .cart-item-remove { margin-left: auto; align-self: flex-start; }
+    .cart-summary { background: var(--panel); border-radius: 4px; padding: 18px; height: fit-content; position: sticky; top: 90px; }
+    .cart-summary-title { font-size: 15px; font-weight: 700; color: #c6d4df; margin-bottom: 14px; }
+    .cart-line { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 7px; }
+    .cart-line .label { color: var(--text2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; color: #c6d4df; padding-top: 10px; border-top: 1px solid #2a475e; margin: 10px 0 14px; }
+    .btn-checkout { background: linear-gradient(to bottom right, #75b022, #588a18); color: #fff; border: none; width: 100%; padding: 13px; font-size: 15px; font-weight: 700; border-radius: 3px; cursor: pointer; }
+    .btn-checkout:hover { filter: brightness(1.1); }
+    .cart-continue { color: var(--blue2); cursor: pointer; font-size: 12px; }
+    .cart-continue:hover { text-decoration: underline; }
+
+    .empty-state { text-align: center; padding: 60px 20px; background: var(--panel); border-radius: 4px; }
+    .empty-icon { font-size: 52px; margin-bottom: 12px; opacity: .3; }
+    .empty-state p { color: var(--text2); font-size: 15px; margin-bottom: 16px; }
+
+    /* ─── WISHLIST ─── */
+    .wishlist-item { display: flex; gap: 12px; background: var(--panel); border-radius: 4px; padding: 10px; margin-bottom: 8px; align-items: center; }
+    .wishlist-item img { width: 160px; height: 80px; object-fit: cover; border-radius: 3px; flex-shrink: 0; cursor: pointer; }
+    .wishlist-item-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* ─── PROFILE ─── */
+    .profile-banner { height: 140px; background: linear-gradient(135deg, #1a4b7033, #2a475e, #0d3d6033); border-radius: 4px 4px 0 0; }
+    .profile-card { background: var(--panel); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+    .profile-header { display: flex; align-items: flex-end; gap: 16px; padding: 0 20px 16px; margin-top: -30px; }
+    .profile-avatar { width: 80px; height: 80px; background: var(--bg3); border: 4px solid var(--panel); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+    .profile-name { font-size: 22px; font-weight: 800; color: #fff; }
+    .profile-level { font-size: 12px; color: var(--blue2); margin-top: 2px; }
+    .profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 20px 20px; }
+    .profile-stat { background: var(--bg3); border-radius: 4px; padding: 14px; text-align: center; }
+    .profile-stat-num { font-size: 26px; font-weight: 800; color: #c6d4df; }
+    .profile-stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .profile-stat-icon { font-size: 20px; margin-bottom: 4px; }
+
+    .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .library-card { background: var(--bg3); border-radius: 4px; overflow: hidden; cursor: pointer; transition: transform .2s; }
+    .library-card:hover { transform: translateY(-3px); }
+    .library-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .library-card-body { padding: 7px 9px 9px; }
+    .library-card-title { font-size: 12px; font-weight: 600; color: #c6d4df; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .library-card-hours { font-size: 11px; color: var(--text2); }
+
+    .activity-item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a475e; }
+    .activity-icon { font-size: 18px; width: 32px; text-align: center; flex-shrink: 0; }
+    .activity-text { flex: 1; font-size: 13px; color: var(--text); }
+    .activity-time { font-size: 11px; color: var(--text2); flex-shrink: 0; }
+
+    /* ─── TOAST ─── */
+    #toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; pointer-events: none; }
+    .toast { background: #2a475e; border: 1px solid var(--blue2); color: #fff; padding: 11px 16px; border-radius: 4px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,.4); max-width: 280px; animation: slideIn .3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .cart-layout { grid-template-columns: 1fr; }
+      .search-layout { grid-template-columns: 1fr; }
+      .search-filter-panel { display: none; }
+      .profile-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .nav-links { display: none; }
+      .hero-slide img { height: 200px; }
+      .hero-title { font-size: 18px; }
+      .logo-text { display: none; }
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .offers-grid { grid-template-columns: 1fr; }
+      .search-result-item img { width: 100px; height: 60px; }
+      .cart-item img { width: 100px; height: 60px; }
+      .wishlist-item img { width: 100px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav>
+  <div class="nav-top">
+    <div class="nav-top-left">
+      <a onclick="showPage('home')">STORE</a>
+      <a>COMMUNITY</a>
+      <a>ABOUT</a>
+      <a>SUPPORT</a>
+    </div>
+    <div class="nav-top-right">
+      <span class="user-name">Player_One</span>
+      <a onclick="showPage('profile')" style="cursor:pointer;color:#c6d4df;">PROFILE</a>
+    </div>
+  </div>
+  <div class="nav-main">
+    <div class="nav-logo" onclick="showPage('home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">STEAM</span>
+    </div>
+    <div class="nav-links">
+      <a class="active" onclick="showPage('home')">Store</a>
+      <a onclick="showPage('search')">Browse</a>
+      <a onclick="showPage('wishlist')">Wishlist</a>
+      <a onclick="showPage('profile')">Library</a>
+    </div>
+    <div class="nav-search">
+      <input type="text" id="nav-search-input" placeholder="Search the store..." onkeydown="if(event.key==='Enter')doNavSearch()" />
+      <button onclick="doNavSearch()">🔍</button>
+    </div>
+    <div class="nav-icons">
+      <button class="nav-icon-btn" onclick="showPage('wishlist')">
+        ♥ Wishlist
+        <span id="wish-badge" class="badge" style="display:none">0</span>
+      </button>
+      <button class="nav-icon-btn" onclick="showPage('cart')">
+        🛒 Cart
+        <span id="cart-badge" class="badge" style="display:none">0</span>
+      </button>
+      <button class="nav-icon-btn" onclick="showPage('profile')">👤 Profile</button>
+    </div>
+  </div>
+</nav>
+
+<div id="toast-container"></div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="home-page" class="page active">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-slides" id="hero-slides"></div>
+      <button class="hero-nav prev" onclick="heroNav(-1)">&#8249;</button>
+      <button class="hero-nav next" onclick="heroNav(1)">&#8250;</button>
+      <div class="hero-dots" id="hero-dots"></div>
+    </div>
+    <div class="cat-pills" id="cat-pills"></div>
+    <div class="section-title">⚡ Special Offers <button class="see-all" onclick="showPage('search','sale')">See all deals</button></div>
+    <div class="offers-grid" id="offers-grid"></div>
+    <div class="section-title">⭐ Top Rated</div>
+    <div class="game-grid" id="top-rated-grid"></div>
+    <div class="section-title">🔥 New &amp; Trending <button class="see-all" onclick="showPage('search')">View all</button></div>
+    <div class="game-grid" id="trending-grid"></div>
+    <div style="background:linear-gradient(135deg,#1a9fff22,#2a475e,#0d5e9922);border-radius:6px;padding:30px 28px;margin-bottom:20px;border:1px solid #2a475e;">
+      <div style="font-size:11px;color:var(--blue2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">✨ Personalized For You</div>
+      <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px;">Discovery Queue</div>
+      <div style="font-size:13px;color:var(--text2);max-width:460px;margin-bottom:16px;line-height:1.6;">Explore games tailored to your taste. Rate games to improve your recommendations.</div>
+      <button class="btn-primary" onclick="showPage('search')">Start Exploring</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME DETAIL ═══════════════ -->
+<div id="game-detail-page" class="page">
+  <div class="detail-header">
+    <div class="container" style="padding-top:0;padding-bottom:0;">
+      <div class="breadcrumb"><a onclick="goBack()">◂ Back to Store</a> › <span id="detail-breadcrumb"></span></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="detail-layout">
+      <div>
+        <img id="detail-main-img" class="detail-main-img" src="" alt="" />
+        <div class="detail-thumbs" id="detail-thumbs"></div>
+        <div class="detail-desc">
+          <h3>About This Game</h3>
+          <p id="detail-description"></p>
+          <p id="detail-description2" style="margin-top:10px;color:var(--text2);font-size:13px;line-height:1.7;"></p>
+        </div>
+        <div class="detail-desc" style="margin-top:12px;">
+          <h3>System Requirements</h3>
+          <div class="sysreq" id="detail-sysreq"></div>
+        </div>
+      </div>
+      <div class="detail-sidebar">
+        <div class="sidebar-box">
+          <div class="sidebar-title" id="detail-title-sidebar"></div>
+          <div id="detail-review" style="margin-bottom:10px;font-size:12px;"></div>
+          <div class="price-area" id="detail-price-area"></div>
+          <div class="action-btns">
+            <button class="btn-cart" id="detail-cart-btn" onclick="detailAddToCart()">Add to Cart</button>
+            <button class="btn-wish" id="detail-wish-btn" onclick="detailToggleWish()">♡ Add to Wishlist</button>
+          </div>
+          <div class="meta-table" id="detail-meta"></div>
+          <div class="tag-list" id="detail-tags"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SEARCH ═══════════════ -->
+<div id="search-page" class="page">
+  <div class="container">
+    <div class="search-bar-area">
+      <input type="text" id="search-input" placeholder="Search games, tags, developers..." oninput="doSearch()" />
+      <select id="sort-select" onchange="doSearch()">
+        <option value="relevance">Sort: Relevance</option>
+        <option value="price_low">Price: Low → High</option>
+        <option value="price_high">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="name">A – Z</option>
+      </select>
+    </div>
+    <div class="search-layout">
+      <div class="search-filter-panel">
+        <div class="filter-section">
+          <h4>Price</h4>
+          <label class="filter-check"><input type="checkbox" id="filter-sale" onchange="doSearch()" /> On Sale</label>
+        </div>
+        <div class="filter-section">
+          <h4>Tags</h4>
+          <div id="tag-filters"></div>
+        </div>
+      </div>
+      <div>
+        <div class="search-results-count" id="results-count"></div>
+        <div id="search-results"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CART ═══════════════ -->
+<div id="cart-page" class="page">
+  <div class="container">
+    <div style="font-size:22px;font-weight:800;color:#c6d4df;margin-bottom:16px;">🛒 Shopping Cart <span id="cart-count-title" style="font-size:14px;font-weight:400;color:var(--text2);"></span></div>
+    <div id="cart-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ WISHLIST ═══════════════ -->
+<div id="wishlist-page" class="page">
+  <div class="container">
+    <div style="font-size:22px;font-weight:800;color:#c6d4df;margin-bottom:16px;">♥ Wishlist <span id="wish-count-title" style="font-size:14px;font-weight:400;color:var(--text2);"></span></div>
+    <div id="wishlist-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PROFILE ═══════════════ -->
+<div id="profile-page" class="page">
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-banner"></div>
+      <div class="profile-header">
+        <div class="profile-avatar">🎮</div>
+        <div>
+          <div class="profile-name">Player_One</div>
+          <div class="profile-level">🛡️ Level 42 · Online</div>
+        </div>
+        <button class="btn-secondary" style="margin-left:auto;">⚙ Edit Profile</button>
+      </div>
+      <div class="profile-stats" id="profile-stats"></div>
+    </div>
+    <div style="background:var(--panel);border-radius:4px;padding:16px 20px;margin-bottom:20px;">
+      <div class="section-title" style="border:none;margin-bottom:14px;">🕐 Recent Activity</div>
+      <div id="activity-list"></div>
+    </div>
+    <div class="section-title">🎮 Game Library</div>
+    <div class="library-grid" id="library-grid"></div>
+  </div>
+</div>
+
+<script>
+const GAMES = [
+  { id:1, title:"Elden Ring: Shadow of the Erdtree", price:49.99, originalPrice:49.99, discount:0,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_b51d116ccb4b033423d30f0c08c844767b3c013d.1920x1080.jpg?t=1763403045?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_b51d116ccb4b033423d30f0c08c844767b3c013d.1920x1080.jpg?t=1763403045?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_001340af27d26e05867e68d7cd61ded672ea0c15.1920x1080.jpg?t=1763403045?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_873d6df5a2019f8b6296f7185ec848b18ada48b8.1920x1080.jpg?t=1763403045?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_c27ceb209a6d3a215181b98e19dd8ab0632c4de3.1920x1080.jpg?t=1763403045?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2778580/ss_e2c584ea9ae274be76d0039f8f406d6300973f66.1920x1080.jpg?t=1763403045?w=680&h=380&fit=crop"],
+    tags:["RPG","Open World","Souls-like","Dark Fantasy","Singleplayer"], developer:"FromSoftware", publisher:"Bandai Namco", releaseDate:"Jun 21, 2024",
+    description:"Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring and become an Elden Lord in the Lands Between.", reviews:{positive:94,total:128450}, featured:true },
+  { id:2, title:"Cyberpunk 2077: Phantom Liberty", price:29.99, originalPrice:59.99, discount:50,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_36dd158f7fb3d6a0ac30ad67dae3ce6cddfe1ac9.1920x1080.jpg?t=1768305060?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_36dd158f7fb3d6a0ac30ad67dae3ce6cddfe1ac9.1920x1080.jpg?t=1768305060?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_3ab6296c6827b4f2fd825f52be317b748ccce079.1920x1080.jpg?t=1768305060?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_02c440c80edb9b5ec5008bb9031530cce79a880e.1920x1080.jpg?t=1768305060?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_7bbae8adf0c05471dfea2ebb1dc2611ee0f72835.1920x1080.jpg?t=1768305060?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/ss_e64b504d41cb859ad837712a9f91ab8b82408abd.1920x1080.jpg?t=1768305060?w=680&h=380&fit=crop"],
+    tags:["RPG","Open World","Cyberpunk","FPS","Story Rich"], developer:"CD Projekt Red", publisher:"CD Projekt", releaseDate:"Sep 26, 2023",
+    description:"Enter the dangerous district of Dogtown and unravel a web of shattered loyalties in this spy thriller expansion.", reviews:{positive:89,total:95230}, featured:true },
+  { id:3, title:"Baldur's Gate 3", price:59.99, originalPrice:59.99, discount:0,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.1920x1080.jpg?t=1773079016?t=1773079016?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.1920x1080.jpg?t=1773079016?t=1773079016?t=1773079016w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_31c13d137706fb4d9a4210513274a3ed9c3c7c96.1920x1080.jpg?t=1773079016?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.1920x1080.jpg?t=1773079016?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_49168eeefdfb6e6030a5aed3fd7c1a83da870a9f.1920x1080.jpg?t=1773079016?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_1c3ff278ac430948dc31efeb1f7d2bb0466a1493.1920x1080.jpg?t=1773079016?w=680&h=380&fit=crop"],
+    tags:["RPG","Turn-Based","D&D","Co-op","Fantasy"], developer:"Larian Studios", publisher:"Larian Studios", releaseDate:"Aug 3, 2023",
+    description:"Gather your party and return to the Forgotten Realms in a tale of fellowship and betrayal, sacrifice and survival.", reviews:{positive:96,total:215000}, featured:true },
+  { id:4, title:"Black Myth: Wukong", price:59.99, originalPrice:59.99, discount:0,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_86c4b7462bba219a0d0b89931a35812b9f188976.1920x1080.jpg?t=1760601605?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_86c4b7462bba219a0d0b89931a35812b9f188976.1920x1080.jpg?t=1760601605?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_d9391ab31a4d15dddf7ba4949bfa44f5d9170580.1920x1080.jpg?t=1760601605?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_524a39da392ee83dde091033562bc719d46b5838.1920x1080.jpg?t=1760601605?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_968bbc9caceb7d798bd0c393e1e9b4c44ed6d835.1920x1080.jpg?t=1760601605?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_415397426d4c939ebb8a93ac66831f28ee7199be.1920x1080.jpg?t=1760601605?w=680&h=380&fit=crop"],
+    tags:["Action","Mythology","Souls-like","Singleplayer"], developer:"Game Science", publisher:"Game Science", releaseDate:"Aug 20, 2024",
+    description:"An action RPG rooted in Chinese mythology. Embark on an epic journey inspired by Journey to the West as the Destined One.", reviews:{positive:92,total:185000}, featured:false },
+  { id:5, title:"Hades II", price:29.99, originalPrice:29.99, discount:0,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_93a2b3a39788031aac115b2edeebcefe585d6c8d.1920x1080.jpg?t=1765831644?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_93a2b3a39788031aac115b2edeebcefe585d6c8d.1920x1080.jpg?t=1765831644?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_f28befd916e59b8bf0a8a801b8a498b8adaa01eb.1920x1080.jpg?t=1765831644?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_ef0f63061d0a0a9a7e46f3b84f125d25330e8f19.1920x1080.jpg?t=1765831644?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_c8d2b18451a2cc4d5b4fdd78ed84a5e64e051eac.1920x1080.jpg?t=1765831644?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ss_295de30c8ec9fc82b73f226e68dd8b7fa8b07a62.1920x1080.jpg?t=1765831644?w=680&h=380&fit=crop"],
+    tags:["Roguelike","Action","Indie","Mythology"], developer:"Supergiant Games", publisher:"Supergiant Games", releaseDate:"May 6, 2024",
+    description:"Battle beyond the underworld using dark sorcery to take on the Titan of Time in this sequel to the award-winning dungeon crawler.", reviews:{positive:95,total:72100}, featured:false },
+  { id:6, title:"Palworld", price:14.99, originalPrice:29.99, discount:50,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_c6a8e8dc8640ebd1409b1e72fe6e9db7d1c1d57a.1920x1080.jpg?t=1773936597?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_c6a8e8dc8640ebd1409b1e72fe6e9db7d1c1d57a.1920x1080.jpg?t=1773936597?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_1e47bb8bbfaaaf3282bfb5d253378832b55c4e56.1920x1080.jpg?t=1773936597?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_0c8cbc20442b948c91b02d9e1b41bf0638a07c08.1920x1080.jpg?t=1773936597?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_f81b7c4f20be3b99f76a1415c4cdb9b444c99b97.1920x1080.jpg?t=1773936597?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/ss_1e6f7cf3c58086df2a3e9b13a988c2681d372b2d.1920x1080.jpg?t=1773936597?w=680&h=380&fit=crop"],
+    tags:["Survival","Open World","Multiplayer","Crafting"], developer:"Pocketpair", publisher:"Pocketpair", releaseDate:"Jan 19, 2024",
+    description:"Fight, farm, build and work alongside mysterious creatures called Pals in this massive open-world survival and crafting game.", reviews:{positive:82,total:310000}, featured:false },
+  { id:7, title:"Helldivers 2", price:19.99, originalPrice:39.99, discount:50,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_0c79f56fc7be1bd0102f2ca1c92c8f0900daf4fb.1920x1080.jpg?t=1770747641?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_0c79f56fc7be1bd0102f2ca1c92c8f0900daf4fb.1920x1080.jpg?t=1770747641?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_8949ed7dd24a02d5ea13b08fc5c04fab400dc4bd.1920x1080.jpg?t=1770747641?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_50afbbc4d811c38fe9f64c1fc8d7eb9d9da6d24c.1920x1080.jpg?t=1770747641?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_3b08a991443164a65f84f1bd9f1363e6c2ec4581.1920x1080.jpg?t=1770747641?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_bed14617fc317c2d2b59fdc4d8c4f29b8ddf7ed2.1920x1080.jpg?t=1770747641?w=680&h=380&fit=crop"],
+    tags:["Co-op","Shooter","Action","Sci-Fi"], developer:"Arrowhead Game Studios", publisher:"Sony Interactive", releaseDate:"Feb 8, 2024",
+    description:"Enlist in the Helldivers and join the fight for freedom across a hostile galaxy in this fast, frantic third-person shooter.", reviews:{positive:81,total:265000}, featured:false },
+  { id:8, title:"Lethal Company", price:5.99, originalPrice:9.99, discount:40,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_568d97dfa9d8d3128157d84c9437030ccc1011b0.1920x1080.jpg?t=1775380053?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_568d97dfa9d8d3128157d84c9437030ccc1011b0.1920x1080.jpg?t=1775380053?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_08fa3ef83b6eb70313119096f82285fa411f02e5.1920x1080.jpg?t=1775380053?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_d0bb214b1bf73ddc8315b96da6f32917043b13bc.1920x1080.jpg?t=1775380053?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_74060ff4c1fa60d977d6481c5bbbaa80919e1f06.1920x1080.jpg?t=1775380053?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/ss_27eb66c9d0e327f90915cef23b1377e9b10bc27b.1920x1080.jpg?t=1775380053?w=680&h=380&fit=crop"],
+    tags:["Horror","Co-op","Multiplayer","Indie"], developer:"Zeekerss", publisher:"Zeekerss", releaseDate:"Oct 23, 2023",
+    description:"A co-op horror game about scavenging abandoned moons to sell scrap. Meet the profit quota — or face the consequences.", reviews:{positive:97,total:290000}, featured:false },
+  { id:9, title:"Manor Lords", price:24.99, originalPrice:24.99, discount:0,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/4b3f53da0b0f28e589399051ac293b93dfa81f1f/ss_4b3f53da0b0f28e589399051ac293b93dfa81f1f.1920x1080.jpg?t=1776848277?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/4b3f53da0b0f28e589399051ac293b93dfa81f1f/ss_4b3f53da0b0f28e589399051ac293b93dfa81f1f.1920x1080.jpg?t=1776848277?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/bffe9f34abaae09855becd6e8ca2ddb9065b2ebb/ss_bffe9f34abaae09855becd6e8ca2ddb9065b2ebb.1920x1080.jpg?t=1776848277?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/e96c54a784a4fa874beb1c21ce0e34ada8eb932f/ss_e96c54a784a4fa874beb1c21ce0e34ada8eb932f.1920x1080.jpg?t=1776848277?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/541dce83a952beb779f2221cb107c6557f192439/ss_541dce83a952beb779f2221cb107c6557f192439.1920x1080.jpg?t=1776848277?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1363080/89792c7ac6f16c06ffc12f22f8dbdcece85f9c7a/ss_89792c7ac6f16c06ffc12f22f8dbdcece85f9c7a.1920x1080.jpg?t=1776848277?w=680&h=380&fit=crop"],
+    tags:["Strategy","City Builder","Medieval","RTS"], developer:"Slavic Magic", publisher:"Hooded Horse", releaseDate:"Apr 26, 2024",
+    description:"A medieval strategy game featuring large-scale city building, resource management, and realistic tactical battles.", reviews:{positive:85,total:56700}, featured:false },
+  { id:10, title:"Stellar Blade", price:39.99, originalPrice:59.99, discount:33,
+    image:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_9d4d62e118a167333d53db94354671e10416b25d.1920x1080.jpg?t=1776466244?w=600&h=340&fit=crop",
+    headerImage:"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_9d4d62e118a167333d53db94354671e10416b25d.1920x1080.jpg?t=1776466244?w=1100&h=440&fit=crop",
+    screenshots:["https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_4291827e357008499d4d5a17bc50d3e93869dd43.1920x1080.jpg?t=1776466244?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_bcb3946482dc5a1221c024098d2ac09e80255f3e.1920x1080.jpg?t=1776466244?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_1ae903bf4153fa2c2b3ee4381eb355532ba79eab.1920x1080.jpg?t=1776466244?w=680&h=380&fit=crop",
+                "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_2896b91d5498aa028b84b411875171e2a7ec11c8.1920x1080.jpg?t=1776466244?w=680&h=380&fit=crop"],
+    tags:["Action","Sci-Fi","Hack and Slash","Singleplayer"], developer:"Shift Up", publisher:"Sony Interactive", releaseDate:"Apr 26, 2024",
+    description:"Reclaim Earth for humankind as EVE in this thrilling action adventure through a desolate, post-apocalyptic world.", reviews:{positive:87,total:42300}, featured:false }
+];
+
+const CATS = ["Action","RPG","Indie","Co-op","Open World","Horror","Strategy","Sci-Fi","Multiplayer","Souls-like","Shooter","Survival","City Builder","Roguelike"];
+
+let cart=[], wishlist=[], currentGame=null, prevPage='home', heroIdx=0;
+const featured = GAMES.filter(g=>g.featured);
+
+// ─ INIT ─
+window.onload = () => {
+  buildHero(); buildCats(); buildOffers(); buildTopRated(); buildTrending(); buildTagFilters();
+  setInterval(()=>heroNav(1), 6000);
+};
+
+// ─ HERO ─
+function buildHero() {
+  document.getElementById('hero-slides').innerHTML = featured.map(g=>`
+    <div class="hero-slide">
+      <img src="${g.headerImage}" alt="${g.title}" />
+      <div class="hero-overlay">
+        <div class="hero-tags">${g.tags.slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="hero-title">${g.title}</div>
+        <div class="hero-desc">${g.description}</div>
+        <div class="hero-bottom">
+          ${g.discount>0?`<div class="hero-price-box"><span class="discount-badge">-${g.discount}%</span><span class="hero-orig-price">$${g.originalPrice.toFixed(2)}</span><span class="hero-price">$${g.price.toFixed(2)}</span></div>`:`<span class="hero-price">$${g.price.toFixed(2)}</span>`}
+          <button class="btn-primary" onclick="openGame(${g.id})">View Game</button>
+          <button class="btn-secondary" onclick="addToCart(${g.id},event)">+ Cart</button>
+        </div>
+      </div>
+    </div>`).join('');
+  document.getElementById('hero-dots').innerHTML = featured.map((_,i)=>
+    `<button class="dot${i===0?' active':''}" onclick="goToSlide(${i})"></button>`).join('');
+}
+function goToSlide(i) {
+  heroIdx=i;
+  document.getElementById('hero-slides').style.transform=`translateX(-${i*100}%)`;
+  document.querySelectorAll('.dot').forEach((d,j)=>d.className='dot'+(j===i?' active':''));
+}
+function heroNav(d) { goToSlide((heroIdx+d+featured.length)%featured.length); }
+
+// ─ CATEGORY PILLS ─
+function buildCats() {
+  document.getElementById('cat-pills').innerHTML = CATS.map(c=>
+    `<button class="cat-pill" onclick="filterTag('${c}')">${c}</button>`).join('');
+}
+function filterTag(t) { showPage('search'); document.getElementById('search-input').value=t; doSearch(); }
+
+// ─ GAME CARD ─
+function gameCard(g) {
+  return `<div class="game-card" onclick="openGame(${g.id})">
+    <img src="${g.image}" alt="${g.title}" loading="lazy"/>
+    <div class="game-card-body">
+      <div class="game-card-tags">${g.tags.slice(0,2).map(t=>`<span class="game-card-tag">${t}</span>`).join('')}</div>
+      <div class="game-card-title">${g.title}</div>
+      <div class="game-card-price-row">
+        ${g.discount>0?`<span class="game-card-discount">-${g.discount}%</span><span class="game-card-orig">$${g.originalPrice.toFixed(2)}</span>`:''}
+        <span class="game-card-price">$${g.price.toFixed(2)}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildOffers() {
+  document.getElementById('offers-grid').innerHTML = GAMES.filter(g=>g.discount>0).map(g=>`
+    <div class="offer-card" onclick="openGame(${g.id})">
+      <img src="${g.image}" alt="${g.title}" loading="lazy"/>
+      <div class="offer-card-body">
+        <div class="offer-card-title">${g.title}</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="game-card-discount">-${g.discount}%</span>
+          <span class="game-card-orig">$${g.originalPrice.toFixed(2)}</span>
+          <span style="color:#a4d007;font-size:14px;font-weight:700;">$${g.price.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function buildTopRated() {
+  document.getElementById('top-rated-grid').innerHTML = [...GAMES].sort((a,b)=>b.reviews.positive-a.reviews.positive).slice(0,4).map(gameCard).join('');
+}
+function buildTrending() {
+  document.getElementById('trending-grid').innerHTML = [...GAMES].sort(()=>Math.random()-.5).slice(0,8).map(gameCard).join('');
+}
+
+// ─ SEARCH ─
+function buildTagFilters() {
+  document.getElementById('tag-filters').innerHTML = CATS.map(c=>
+    `<label class="filter-check"><input type="checkbox" value="${c}" onchange="doSearch()"/> ${c}</label>`).join('');
+}
+function doSearch() {
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const sort=document.getElementById('sort-select').value;
+  const onSale=document.getElementById('filter-sale').checked;
+  const tags=[...document.querySelectorAll('#tag-filters input:checked')].map(i=>i.value);
+  let res=[...GAMES];
+  if(q) res=res.filter(g=>g.title.toLowerCase().includes(q)||g.tags.some(t=>t.toLowerCase().includes(q))||g.developer.toLowerCase().includes(q));
+  if(onSale) res=res.filter(g=>g.discount>0);
+  if(tags.length) res=res.filter(g=>tags.some(t=>g.tags.includes(t)));
+  if(sort==='price_low') res.sort((a,b)=>a.price-b.price);
+  else if(sort==='price_high') res.sort((a,b)=>b.price-a.price);
+  else if(sort==='rating') res.sort((a,b)=>b.reviews.positive-a.reviews.positive);
+  else if(sort==='name') res.sort((a,b)=>a.title.localeCompare(b.title));
+  document.getElementById('results-count').textContent=`${res.length} result${res.length!==1?'s':''} found`;
+  document.getElementById('search-results').innerHTML = res.length ? res.map(g=>`
+    <div class="search-result-item" onclick="openGame(${g.id})">
+      <img src="${g.image}" alt="${g.title}" loading="lazy"/>
+      <div class="sri-body">
+        <div class="sri-title">${g.title}</div>
+        <div class="sri-tags">${g.tags.map(t=>`<span class="sri-tag">${t}</span>`).join('')}</div>
+        <div style="font-size:12px;"><span style="font-weight:700;color:${g.reviews.positive>=90?'var(--blue2)':'#c0a020'}">${revLabel(g.reviews.positive)}</span> <span style="color:var(--text2)">(${g.reviews.total.toLocaleString()} reviews)</span></div>
+      </div>
+      <div class="sri-price-area">
+        ${g.discount>0?`<span class="game-card-discount">-${g.discount}%</span><span style="color:var(--text2);font-size:11px;text-decoration:line-through;">$${g.originalPrice.toFixed(2)}</span>`:''}
+        <span style="color:#acdbf5;font-size:18px;font-weight:700;">$${g.price.toFixed(2)}</span>
+      </div>
+    </div>`).join('') : `<div class="empty-state"><div class="empty-icon">🔍</div><p>No games found.</p></div>`;
+}
+
+// ─ GAME DETAIL ─
+function openGame(id) {
+  prevPage = document.querySelector('.page.active').id.replace('-page','');
+  currentGame = GAMES.find(g=>g.id===id);
+  const g=currentGame, imgs=[g.headerImage,...g.screenshots];
+  document.getElementById('detail-breadcrumb').textContent=g.title;
+  document.getElementById('detail-main-img').src=imgs[0];
+  document.getElementById('detail-title-sidebar').textContent=g.title;
+  document.getElementById('detail-description').textContent=g.description;
+  document.getElementById('detail-description2').textContent='Immerse yourself in an unforgettable experience with breathtaking visuals, innovative gameplay mechanics, and a richly detailed world that rewards exploration.';
+  document.getElementById('detail-thumbs').innerHTML=imgs.map((s,i)=>
+    `<img src="${s}" class="detail-thumb${i===0?' active':''}" onclick="setImg(this,'${s}')" loading="lazy"/>`).join('');
+  document.getElementById('detail-review').innerHTML=`<span style="font-weight:700;color:${g.reviews.positive>=90?'var(--blue2)':'#c0a020'}">${revLabel(g.reviews.positive)}</span> <span style="color:var(--text2)">(${g.reviews.total.toLocaleString()} reviews)</span>`;
+  document.getElementById('detail-price-area').innerHTML = g.discount>0
+    ? `<div class="price-row"><span class="big-discount">-${g.discount}%</span><div><div class="big-orig">$${g.originalPrice.toFixed(2)}</div><div class="big-price">$${g.price.toFixed(2)}</div></div></div>`
+    : `<div class="big-price-single">$${g.price.toFixed(2)}</div>`;
+  const inCart=cart.some(c=>c.id===g.id);
+  const btn=document.getElementById('detail-cart-btn');
+  btn.textContent=inCart?'✓ In Cart':'Add to Cart'; btn.disabled=inCart;
+  updateWishBtn();
+  document.getElementById('detail-meta').innerHTML=`
+    <div class="meta-row"><span class="meta-label">Developer</span><span class="meta-val">${g.developer}</span></div>
+    <div class="meta-row"><span class="meta-label">Publisher</span><span class="meta-val">${g.publisher}</span></div>
+    <div class="meta-row"><span class="meta-label">Release Date</span><span class="meta-val">${g.releaseDate}</span></div>
+    <div class="meta-row"><span class="meta-label">Platform</span><span class="meta-val">🖥 Windows</span></div>`;
+  document.getElementById('detail-tags').innerHTML=g.tags.map(t=>
+    `<span class="tag" onclick="filterTag('${t}')">${t}</span>`).join('');
+  document.getElementById('detail-sysreq').innerHTML=`
+    <div><h4>MINIMUM</h4><p>OS: Windows 10 64-bit<br>CPU: Intel i5-8400 / Ryzen 5 2600<br>RAM: 12 GB<br>GPU: GTX 1060 / RX 580<br>Storage: 60 GB</p></div>
+    <div><h4>RECOMMENDED</h4><p>OS: Windows 10/11 64-bit<br>CPU: Intel i7-10700 / Ryzen 7 3700X<br>RAM: 16 GB<br>GPU: RTX 3070 / RX 6800<br>Storage: 60 GB SSD</p></div>`;
+  showPage('game-detail');
+}
+function setImg(el,src) {
+  document.getElementById('detail-main-img').src=src;
+  document.querySelectorAll('.detail-thumb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function goBack() { showPage(prevPage); }
+function detailAddToCart() { addToCart(currentGame.id); }
+function detailToggleWish() { toggleWishlist(currentGame.id); updateWishBtn(); }
+function updateWishBtn() {
+  if(!currentGame) return;
+  const inW=wishlist.some(w=>w.id===currentGame.id);
+  const btn=document.getElementById('detail-wish-btn');
+  btn.className='btn-wish'+(inW?' wishlisted':'');
+  btn.textContent=inW?'♥ Wishlisted':'♡ Add to Wishlist';
+}
+
+// ─ CART ─
+function addToCart(id,e) {
+  if(e) e.stopPropagation();
+  const g=GAMES.find(g=>g.id===id);
+  if(!cart.some(c=>c.id===id)) { cart.push(g); updateBadges(); toast(`${g.title} added to cart!`); }
+  else toast('Already in cart!');
+  if(currentGame&&currentGame.id===id){const b=document.getElementById('detail-cart-btn');b.textContent='✓ In Cart';b.disabled=true;}
+}
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);updateBadges();renderCart();}
+function renderCart() {
+  document.getElementById('cart-count-title').textContent=`(${cart.length} item${cart.length!==1?'s':''})`;
+  if(!cart.length){
+    document.getElementById('cart-content').innerHTML=`<div class="empty-state"><div class="empty-icon">🛒</div><p>Your cart is empty.</p><button class="btn-primary" onclick="showPage('home')" style="margin-top:6px;">Browse Store</button></div>`;
+    return;
+  }
+  const total=cart.reduce((s,g)=>s+g.price,0);
+  document.getElementById('cart-content').innerHTML=`<div class="cart-layout">
+    <div>${cart.map(g=>`<div class="cart-item">
+      <img src="${g.image}" alt="${g.title}" onclick="openGame(${g.id})"/>
+      <div class="cart-item-body">
+        <div class="cart-item-title" onclick="openGame(${g.id})">${g.title}</div>
+        <div class="cart-item-dev">${g.developer}</div>
+        <div class="cart-item-price">${g.discount>0?`<span style="color:var(--text2);font-size:12px;text-decoration:line-through;margin-right:8px;">$${g.originalPrice.toFixed(2)}</span>`:''}$${g.price.toFixed(2)}</div>
+      </div>
+      <button class="btn-danger cart-item-remove" onclick="removeFromCart(${g.id})">Remove</button>
+    </div>`).join('')}</div>
+    <div class="cart-summary">
+      <div class="cart-summary-title">Order Summary</div>
+      ${cart.map(g=>`<div class="cart-line"><span class="label">${g.title}</span><span>$${g.price.toFixed(2)}</span></div>`).join('')}
+      <div class="cart-total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+      <button class="btn-checkout" onclick="checkout()">Purchase →</button>
+      <div style="text-align:center;margin-top:10px;"><a class="cart-continue" onclick="showPage('home')">Continue Shopping</a></div>
+    </div>
+  </div>`;
+}
+function checkout(){toast('🎉 Purchase complete! Games added to library.');cart=[];updateBadges();renderCart();}
+
+// ─ WISHLIST ─
+function toggleWishlist(id,e){
+  if(e) e.stopPropagation();
+  const g=GAMES.find(g=>g.id===id), idx=wishlist.findIndex(w=>w.id===id);
+  if(idx>=0){wishlist.splice(idx,1);toast('Removed from wishlist');}
+  else{wishlist.push(g);toast(`${g.title} added to wishlist!`);}
+  updateBadges();
+  if(document.getElementById('wishlist-page').classList.contains('active')) renderWishlist();
+}
+function renderWishlist(){
+  document.getElementById('wish-count-title').textContent=`(${wishlist.length} item${wishlist.length!==1?'s':''})`;
+  if(!wishlist.length){
+    document.getElementById('wishlist-content').innerHTML=`<div class="empty-state"><div class="empty-icon">♡</div><p>Your wishlist is empty.</p><button class="btn-primary" onclick="showPage('home')" style="margin-top:6px;">Browse Store</button></div>`;
+    return;
+  }
+  document.getElementById('wishlist-content').innerHTML=wishlist.map(g=>`
+    <div class="wishlist-item">
+      <img src="${g.image}" alt="${g.title}" onclick="openGame(${g.id})"/>
+      <div style="flex:1;min-width:0;">
+        <div class="cart-item-title" onclick="openGame(${g.id})">${g.title}</div>
+        <div class="cart-item-dev">${g.developer}</div>
+        <div style="margin-top:6px;">${g.discount>0?`<span class="game-card-discount" style="margin-right:6px;">-${g.discount}%</span><span style="color:var(--text2);font-size:11px;text-decoration:line-through;margin-right:6px;">$${g.originalPrice.toFixed(2)}</span>`:''}<span style="color:#c6d4df;font-size:14px;font-weight:700;">$${g.price.toFixed(2)}</span></div>
+      </div>
+      <div class="wishlist-item-actions">
+        <button class="btn-primary" onclick="addToCart(${g.id},event)" style="padding:8px 14px;font-size:12px;" ${cart.some(c=>c.id===g.id)?'disabled':''}>
+          ${cart.some(c=>c.id===g.id)?'In Cart':'+ Cart'}
+        </button>
+        <button class="btn-danger" onclick="toggleWishlist(${g.id},event);renderWishlist()" style="padding:8px 12px;font-size:12px;">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// ─ PROFILE ─
+function renderProfile(){
+  document.getElementById('profile-stats').innerHTML=`
+    <div class="profile-stat"><div class="profile-stat-icon">🎮</div><div class="profile-stat-num">5</div><div class="profile-stat-label">Games Owned</div></div>
+    <div class="profile-stat"><div class="profile-stat-icon">♥</div><div class="profile-stat-num">${wishlist.length}</div><div class="profile-stat-label">Wishlist</div></div>
+    <div class="profile-stat"><div class="profile-stat-icon">🛒</div><div class="profile-stat-num">${cart.length}</div><div class="profile-stat-label">In Cart</div></div>
+    <div class="profile-stat"><div class="profile-stat-icon">🏆</div><div class="profile-stat-num">127</div><div class="profile-stat-label">Achievements</div></div>`;
+  document.getElementById('activity-list').innerHTML=[
+    {icon:'🎮',text:'Played <b style="color:var(--blue2)">Elden Ring</b> · 148.5 hrs',time:'2 hours ago'},
+    {icon:'🏆',text:'Unlocked <b style="color:#c0a020">Night City Legend</b> in Cyberpunk 2077',time:'1 day ago'},
+    {icon:'🎮',text:'Played <b style="color:var(--blue2)">Baldur\'s Gate 3</b> · 92.3 hrs',time:'3 days ago'},
+    {icon:'⭐',text:'Reviewed <b style="color:var(--blue2)">Hades II</b> — Very Positive',time:'5 days ago'}
+  ].map(a=>`<div class="activity-item"><div class="activity-icon">${a.icon}</div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div>`).join('');
+  document.getElementById('library-grid').innerHTML=GAMES.slice(0,6).map(g=>`
+    <div class="library-card" onclick="openGame(${g.id})">
+      <img src="${g.image}" alt="${g.title}" loading="lazy"/>
+      <div class="library-card-body">
+        <div class="library-card-title">${g.title}</div>
+        <div class="library-card-hours">${Math.floor(Math.random()*200)+10} hrs on record</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─ NAVIGATION ─
+function showPage(page,param){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page+'-page').classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach((a,i)=>{
+    a.classList.remove('active');
+    if(['home','search','wishlist','profile'][i]===page) a.classList.add('active');
+  });
+  if(page==='cart') renderCart();
+  if(page==='wishlist') renderWishlist();
+  if(page==='profile') renderProfile();
+  if(page==='search'){if(param==='sale')document.getElementById('filter-sale').checked=true;doSearch();}
+  window.scrollTo(0,0);
+}
+function doNavSearch(){
+  const q=document.getElementById('nav-search-input').value.trim();
+  if(!q) return;
+  showPage('search');
+  document.getElementById('search-input').value=q;
+  doSearch();
+  document.getElementById('nav-search-input').value='';
+}
+
+// ─ BADGES ─
+function updateBadges(){
+  const cb=document.getElementById('cart-badge'),wb=document.getElementById('wish-badge');
+  cb.textContent=cart.length; cb.style.display=cart.length?'flex':'none';
+  wb.textContent=wishlist.length; wb.style.display=wishlist.length?'flex':'none';
+}
+
+// ─ HELPERS ─
+function revLabel(p){return p>=95?'Overwhelmingly Positive':p>=85?'Very Positive':p>=70?'Mostly Positive':p>=40?'Mixed':'Mostly Negative';}
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+</script>
+</body>
+</html>
